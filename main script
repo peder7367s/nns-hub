@@ -241,276 +241,280 @@ makeDraggable(codeWindow)
 -- Loading screen setup (after successful key entry)
 local loadingScreen = Instance.new("Frame")
 loadingScreen.Size = UDim2.new(1,0,1,0)
-loadingScreen.BackgroundColor3 = Color3.fromRGB(5,5,10)
-loadingScreen.BackgroundTransparency = 0
-loadingScreen.ZIndex = 20
+loadingScreen.BackgroundColor3 = Color3.fromRGB(5, 5, 10)
+loadingScreen.BackgroundTransparency = 0.95
+loadingScreen.ZIndex = 50
 loadingScreen.Visible = false
 loadingScreen.Parent = screenGui
 
-local loadingLabel = Instance.new("TextLabel")
-loadingLabel.Size = UDim2.new(0, 400, 0, 100)
-loadingLabel.Position = UDim2.new(0.5, -200, 0.5, -50)
-loadingLabel.BackgroundTransparency = 1
-loadingLabel.Text = ""
-loadingLabel.Font = Enum.Font.GothamBlack
-loadingLabel.TextSize = 72
-loadingLabel.TextColor3 = Color3.fromRGB(100, 170, 255)
-loadingLabel.ZIndex = 21
-loadingLabel.Parent = loadingScreen
+local loadingText = Instance.new("TextLabel")
+loadingText.Size = UDim2.new(0, 320, 0, 90)
+loadingText.AnchorPoint = Vector2.new(0.5, 0.5)
+loadingText.Position = UDim2.new(0.5, 0, 0.5, 0)
+loadingText.BackgroundTransparency = 1
+loadingText.Font = Enum.Font.Arcade
+loadingText.TextSize = 72
+loadingText.TextColor3 = Color3.fromRGB(70, 180, 255)
+loadingText.TextStrokeTransparency = 0.2
+loadingText.Text = ""
+loadingText.ZIndex = 51
+loadingText.Parent = loadingScreen
 
--- Animate loading text "nnn756" letter by letter
-local loadingText = "nnn756"
-local currentText = ""
+-- Animate loading text "nnn756" letter by letter, neon glow pulse
+local loadingStr = "nnn756"
+local loadingIndex = 0
+local loadingDone = false
+
 local function animateLoadingText()
-	for i=1, #loadingText do
-		currentText = currentText .. loadingText:sub(i,i)
-		loadingLabel.Text = currentText
-		wait(0.3)
-	end
+	loadingText.Text = ""
+	loadingIndex = 0
+	loadingDone = false
+	spawn(function()
+		while not loadingDone do
+			if loadingIndex < #loadingStr then
+				loadingIndex = loadingIndex + 1
+				loadingText.Text = loadingStr:sub(1, loadingIndex)
+			else
+				loadingText.Text = ""
+				loadingIndex = 0
+			end
+			wait(0.5)
+		end
+	end)
+	
+	-- Neon glow pulse animation
+	spawn(function()
+		while not loadingDone do
+			TweenService:Create(loadingText, TweenInfo.new(1.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {TextColor3 = Color3.fromRGB(130, 230, 255)}):Play()
+			wait(1.5)
+			TweenService:Create(loadingText, TweenInfo.new(1.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {TextColor3 = Color3.fromRGB(70, 180, 255)}):Play()
+			wait(1.5)
+		end
+	end)
 end
 
--- Main menu UI (after loading)
+-- Main menu UI (initially invisible)
 local mainMenu = Instance.new("Frame")
-mainMenu.Size = UDim2.new(0, 460, 0, 270)
+mainMenu.Size = UDim2.new(0, 450, 0, 350)
 mainMenu.AnchorPoint = Vector2.new(0.5, 0.5)
 mainMenu.Position = UDim2.new(0.5, 0, 0.5, 0)
-mainMenu.BackgroundColor3 = Color3.fromRGB(15, 20, 30)
-mainMenu.BackgroundTransparency = 0.1
+mainMenu.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+mainMenu.BackgroundTransparency = 0.15
 mainMenu.BorderSizePixel = 0
-mainMenu.ZIndex = 30
 mainMenu.Visible = false
+mainMenu.ZIndex = 20
 mainMenu.Parent = screenGui
 
-local menuCorner = Instance.new("UICorner", mainMenu)
-menuCorner.CornerRadius = UDim.new(0, 18)
+local mainCorner = Instance.new("UICorner", mainMenu)
+mainCorner.CornerRadius = UDim.new(0, 18)
 
-local menuStroke = Instance.new("UIStroke", mainMenu)
-menuStroke.Color = Color3.fromRGB(70, 140, 230)
-menuStroke.Thickness = 2
-menuStroke.Transparency = 0.5
+local mainStroke = Instance.new("UIStroke", mainMenu)
+mainStroke.Color = Color3.fromRGB(85, 170, 255)
+mainStroke.Thickness = 3
+mainStroke.Transparency = 0.5
 
-local menuGlow = Instance.new("ImageLabel", mainMenu)
-menuGlow.Image = "rbxassetid://3570695787"
-menuGlow.BackgroundTransparency = 1
-menuGlow.AnchorPoint = Vector2.new(0.5,0.5)
-menuGlow.Size = UDim2.new(1.6,0,1.6,0)
-menuGlow.Position = UDim2.new(0.5,0,0.5,0)
-menuGlow.ImageColor3 = Color3.fromRGB(80, 180, 255)
-menuGlow.ImageTransparency = 0.7
-menuGlow.ZIndex = 29
+-- Title label for main menu
+local mainTitle = Instance.new("TextLabel")
+mainTitle.Size = UDim2.new(1, -40, 0, 36)
+mainTitle.Position = UDim2.new(0, 20, 0, 20)
+mainTitle.BackgroundTransparency = 1
+mainTitle.Text = "Ultra Script Hub"
+mainTitle.TextColor3 = Color3.fromRGB(120, 200, 255)
+mainTitle.Font = Enum.Font.GothamBold
+mainTitle.TextSize = 28
+mainTitle.ZIndex = 21
+mainTitle.Parent = mainMenu
 
--- Title for menu
-local menuTitle = Instance.new("TextLabel")
-menuTitle.Size = UDim2.new(1, -40, 0, 38)
-menuTitle.Position = UDim2.new(0, 20, 0, 20)
-menuTitle.BackgroundTransparency = 1
-menuTitle.Text = "ULTRA SCRIPT HUB"
-menuTitle.TextColor3 = Color3.fromRGB(140, 200, 255)
-menuTitle.Font = Enum.Font.GothamBold
-menuTitle.TextSize = 28
-menuTitle.ZIndex = 31
-menuTitle.Parent = mainMenu
+-- Buttons container
+local buttonsContainer = Instance.new("Frame")
+buttonsContainer.Size = UDim2.new(1, -40, 1, -80)
+buttonsContainer.Position = UDim2.new(0, 20, 0, 70)
+buttonsContainer.BackgroundTransparency = 1
+buttonsContainer.ZIndex = 21
+buttonsContainer.Parent = mainMenu
 
--- Fly toggle button
-local flyBtn = Instance.new("TextButton")
-flyBtn.Size = UDim2.new(0, 160, 0, 50)
-flyBtn.Position = UDim2.new(0, 40, 0, 80)
-flyBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
-flyBtn.BorderSizePixel = 0
-flyBtn.Text = "Toggle Fly"
-flyBtn.Font = Enum.Font.GothamBold
-flyBtn.TextSize = 24
-flyBtn.TextColor3 = Color3.fromRGB(150, 200, 255)
-flyBtn.ZIndex = 31
-flyBtn.Parent = mainMenu
+-- Layout for buttons
+local buttonsLayout = Instance.new("UIListLayout")
+buttonsLayout.Padding = UDim.new(0, 15)
+buttonsLayout.FillDirection = Enum.FillDirection.Vertical
+buttonsLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+buttonsLayout.VerticalAlignment = Enum.VerticalAlignment.Top
+buttonsLayout.Parent = buttonsContainer
 
-local flyCorner = Instance.new("UICorner", flyBtn)
-flyCorner.CornerRadius = UDim.new(0, 14)
-
-local flyStroke = Instance.new("UIStroke", flyBtn)
-flyStroke.Color = Color3.fromRGB(120, 170, 255)
-flyStroke.Thickness = 2
-flyStroke.Transparency = 0.6
-
--- Noclip toggle button
-local noclipBtn = Instance.new("TextButton")
-noclipBtn.Size = UDim2.new(0, 160, 0, 50)
-noclipBtn.Position = UDim2.new(0, 260, 0, 80)
-noclipBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
-noclipBtn.BorderSizePixel = 0
-noclipBtn.Text = "Toggle Noclip"
-noclipBtn.Font = Enum.Font.GothamBold
-noclipBtn.TextSize = 24
-noclipBtn.TextColor3 = Color3.fromRGB(150, 200, 255)
-noclipBtn.ZIndex = 31
-noclipBtn.Parent = mainMenu
-
-local noclipCorner = Instance.new("UICorner", noclipBtn)
-noclipCorner.CornerRadius = UDim.new(0, 14)
-
-local noclipStroke = Instance.new("UIStroke", noclipBtn)
-noclipStroke.Color = Color3.fromRGB(120, 170, 255)
-noclipStroke.Thickness = 2
-noclipStroke.Transparency = 0.6
-
--- Button hover animations for fly and noclip
-local function buttonHover(button)
-	button.MouseEnter:Connect(function()
-		TweenService:Create(button, TweenInfo.new(0.3), {BackgroundColor3=Color3.fromRGB(60, 70, 90)}):Play()
+-- Button creation helper
+local function createMenuButton(text)
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(0, 360, 0, 50)
+	btn.BackgroundColor3 = Color3.fromRGB(50, 120, 255)
+	btn.AutoButtonColor = false
+	btn.Text = text
+	btn.Font = Enum.Font.GothamBold
+	btn.TextSize = 24
+	btn.TextColor3 = Color3.new(1,1,1)
+	btn.ZIndex = 22
+	btn.Parent = buttonsContainer
+	
+	local corner = Instance.new("UICorner", btn)
+	corner.CornerRadius = UDim.new(0, 14)
+	
+	local stroke = Instance.new("UIStroke", btn)
+	stroke.Color = Color3.fromRGB(100, 180, 255)
+	stroke.Thickness = 2
+	stroke.Transparency = 0.4
+	
+	-- Hover animations
+	btn.MouseEnter:Connect(function()
+		TweenService:Create(btn, TweenInfo.new(0.3), {BackgroundColor3=Color3.fromRGB(90, 160, 255)}):Play()
 	end)
-	button.MouseLeave:Connect(function()
-		TweenService:Create(button, TweenInfo.new(0.3), {BackgroundColor3=Color3.fromRGB(40, 40, 50)}):Play()
+	btn.MouseLeave:Connect(function()
+		TweenService:Create(btn, TweenInfo.new(0.3), {BackgroundColor3=Color3.fromRGB(50, 120, 255)}):Play()
 	end)
+	return btn
 end
-buttonHover(flyBtn)
-buttonHover(noclipBtn)
 
--- Fly script toggle logic
-local flying = false
-local flySpeed = 100
+-- Fly and Noclip toggles (state vars)
+local flyEnabled = false
+local noclipEnabled = false
 
-local function enableFly()
-	if flying then return end
-	flying = true
-	local bodyVelocity = Instance.new("BodyVelocity")
-	bodyVelocity.Name = "UltraFlyVelocity"
-	bodyVelocity.MaxForce = Vector3.new(1e5,1e5,1e5)
-	bodyVelocity.Velocity = Vector3.new(0,0,0)
-	bodyVelocity.Parent = player.Character.HumanoidRootPart
-	
-	local bodyGyro = Instance.new("BodyGyro")
-	bodyGyro.Name = "UltraFlyGyro"
-	bodyGyro.MaxTorque = Vector3.new(1e5,1e5,1e5)
-	bodyGyro.CFrame = player.Character.HumanoidRootPart.CFrame
-	bodyGyro.Parent = player.Character.HumanoidRootPart
-	
-	RunService:BindToRenderStep("UltraFly", 301, function()
-		if not flying or not player.Character or not player.Character:FindFirstChild("HumanoidRootPart") then
-			RunService:UnbindFromRenderStep("UltraFly")
-			if player.Character then
-				if player.Character:FindFirstChild("UltraFlyVelocity") then player.Character.UltraFlyVelocity:Destroy() end
-				if player.Character:FindFirstChild("UltraFlyGyro") then player.Character.UltraFlyGyro:Destroy() end
+-- Fly logic
+local function toggleFly()
+	flyEnabled = not flyEnabled
+	if flyEnabled then
+		-- Simple fly: move player upwards while holding space (example)
+		-- For full fly, usually you use BodyVelocity or CustomCharacter scripts
+		player.Character.Humanoid.PlatformStand = true
+		-- Basic upward movement on space pressed
+		local flySpeed = 50
+		local flyingConnection
+		flyingConnection = RunService.RenderStepped:Connect(function()
+			if flyEnabled and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+				if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+					player.Character.HumanoidRootPart.Velocity = Vector3.new(0, flySpeed, 0)
+				elseif UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
+					player.Character.HumanoidRootPart.Velocity = Vector3.new(0, -flySpeed, 0)
+				else
+					player.Character.HumanoidRootPart.Velocity = Vector3.new(0, 0, 0)
+				end
+			else
+				flyingConnection:Disconnect()
+				if player.Character then
+					player.Character.Humanoid.PlatformStand = false
+				end
 			end
-			return
+		end)
+	else
+		-- Disable fly
+		if player.Character then
+			player.Character.Humanoid.PlatformStand = false
 		end
-		
-		local camera = workspace.CurrentCamera
-		local root = player.Character.HumanoidRootPart
-		local direction = Vector3.new(0,0,0)
-		
-		if UserInputService:IsKeyDown(Enum.KeyCode.W) then direction = direction + camera.CFrame.LookVector end
-		if UserInputService:IsKeyDown(Enum.KeyCode.S) then direction = direction - camera.CFrame.LookVector end
-		if UserInputService:IsKeyDown(Enum.KeyCode.A) then direction = direction - camera.CFrame.RightVector end
-		if UserInputService:IsKeyDown(Enum.KeyCode.D) then direction = direction + camera.CFrame.RightVector end
-		if UserInputService:IsKeyDown(Enum.KeyCode.Space) then direction = direction + Vector3.new(0,1,0) end
-		if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then direction = direction - Vector3.new(0,1,0) end
-		
-		direction = direction.Unit * flySpeed
-		if direction ~= direction then direction = Vector3.new(0,0,0) end
-		
-		bodyVelocity.Velocity = direction
-		bodyGyro.CFrame = camera.CFrame
-	end)
+	end
 end
 
-local function disableFly()
-	flying = false
-	if player.Character then
-		if player.Character:FindFirstChild("UltraFlyVelocity") then player.Character.UltraFlyVelocity:Destroy() end
-		if player.Character:FindFirstChild("UltraFlyGyro") then player.Character.UltraFlyGyro:Destroy() end
+-- Noclip logic
+local function toggleNoclip()
+	noclipEnabled = not noclipEnabled
+	if noclipEnabled then
+		RunService.Stepped:Connect(function()
+			if player.Character then
+				for _, part in pairs(player.Character:GetChildren()) do
+					if part:IsA("BasePart") and part.CanCollide then
+						part.CanCollide = false
+					end
+				end
+			end
+		end)
+	else
+		if player.Character then
+			for _, part in pairs(player.Character:GetChildren()) do
+				if part:IsA("BasePart") then
+					part.CanCollide = true
+				end
+			end
+		end
 	end
-	RunService:UnbindFromRenderStep("UltraFly")
+end
+
+-- Buttons
+local flyBtn = createMenuButton("Toggle Fly")
+local noclipBtn = createMenuButton("Toggle Noclip")
+
+-- Feedback animations on button click
+local function buttonFeedback(btn)
+	TweenService:Create(btn, TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {BackgroundColor3=Color3.fromRGB(100,200,255)}):Play()
+	delay(0.2, function()
+		TweenService:Create(btn, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {BackgroundColor3=Color3.fromRGB(50,120,255)}):Play()
+	end)
 end
 
 flyBtn.MouseButton1Click:Connect(function()
-	if flying then
-		disableFly()
-		flyBtn.Text = "Toggle Fly"
-	else
-		enableFly()
-		flyBtn.Text = "Fly: ON"
-	end
+	buttonFeedback(flyBtn)
+	toggleFly()
 end)
-
--- Noclip toggle logic
-local noclip = false
-local function noclipOn()
-	noclip = true
-	RunService.Stepped:Connect(function()
-		if not noclip or not player.Character then return end
-		for _, part in pairs(player.Character:GetChildren()) do
-			if part:IsA("BasePart") and part.CanCollide then
-				part.CanCollide = false
-			end
-		end
-	end)
-end
-
-local function noclipOff()
-	noclip = false
-	if player.Character then
-		for _, part in pairs(player.Character:GetChildren()) do
-			if part:IsA("BasePart") then
-				part.CanCollide = true
-			end
-		end
-	end
-end
 
 noclipBtn.MouseButton1Click:Connect(function()
-	if noclip then
-		noclipOff()
-		noclipBtn.Text = "Toggle Noclip"
-	else
-		noclipOn()
-		noclipBtn.Text = "Noclip: ON"
-	end
+	buttonFeedback(noclipBtn)
+	toggleNoclip()
 end)
 
--- Hide loading, show main menu
-local function showMainMenu()
-	blurEffect.Size = 0
-	loadingScreen.Visible = false
-	mainMenu.Visible = true
-	codeWindow.Visible = false
-end
+-- Intro cinematic fade + zoom
+local introFrame = Instance.new("Frame")
+introFrame.Size = UDim2.new(1,0,1,0)
+introFrame.BackgroundColor3 = Color3.fromRGB(0,0,0)
+introFrame.ZIndex = 100
+introFrame.Parent = screenGui
 
--- Validate key input (dummy validation here: key must be "ultrascript")
-local function validateKey(key)
-	return key:lower() == "ultrascript"
-end
+local introText = Instance.new("TextLabel")
+introText.Size = UDim2.new(0, 350, 0, 120)
+introText.AnchorPoint = Vector2.new(0.5,0.5)
+introText.Position = UDim2.new(0.5,0,0.5,0)
+introText.BackgroundTransparency = 1
+introText.Font = Enum.Font.Arcade
+introText.TextSize = 80
+introText.TextColor3 = Color3.fromRGB(70, 180, 255)
+introText.TextStrokeTransparency = 0.3
+introText.Text = "Ultra Script Hub"
+introText.ZIndex = 101
+introText.Parent = introFrame
 
--- On enter button clicked
+-- Zoom in animation
+local zoomTweenInfo = TweenInfo.new(2.5, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
+TweenService:Create(introText, zoomTweenInfo, {TextSize = 120}):Play()
+TweenService:Create(introFrame, TweenInfo.new(3, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), {BackgroundTransparency = 1}):Play()
+
+wait(3)
+
+-- Remove blur and intro frame after fade
+blurEffect.Size = 0
+introFrame:Destroy()
+
+-- Show code entry screen
+codeWindow.Visible = true
+
+-- Code entry validation
 enterBtn.MouseButton1Click:Connect(function()
-	local key = keyInput.Text
-	if validateKey(key) then
-		-- Show loading screen with blur
-		blurEffect.Size = 25
+	local code = keyInput.Text
+	if code == "nnn756" then
+		-- Hide code entry and show loading
 		codeWindow.Visible = false
+		blurEffect.Size = 30
 		loadingScreen.Visible = true
-		spawn(function()
-			animateLoadingText()
-			wait(3)
-			showMainMenu()
-		end)
+		animateLoadingText()
+		wait(6)
+		loadingDone = true
+		loadingScreen.Visible = false
+		blurEffect.Size = 0
+		mainMenu.Visible = true
 	else
-		keyInput.Text = ""
-		keyInput.PlaceholderText = "Invalid Key! Try Again..."
-		keyInput.TextColor3 = Color3.fromRGB(255, 100, 100)
-		wait(1.5)
-		keyInput.PlaceholderText = "Enter Key Here..."
+		-- Invalid key feedback (shake and red flash)
+		local origPos = codeWindow.Position
+		for i=1,5 do
+			codeWindow.Position = origPos + UDim2.new(0, (i%2==0 and -8 or 8), 0, 0)
+			wait(0.07)
+		end
+		codeWindow.Position = origPos
+		keyInput.TextColor3 = Color3.fromRGB(255, 70, 70)
+		wait(1)
 		keyInput.TextColor3 = Color3.fromRGB(180, 220, 255)
 	end
 end)
 
--- Cinematic intro fade + zoom (camera effects can be added here if needed)
-local introFrame = Instance.new("Frame")
-introFrame.Size = UDim2.new(1,0,1,0)
-introFrame.BackgroundColor3 = Color3.new(0,0,0)
-introFrame.ZIndex = 50
-introFrame.Parent = screenGui
-
-TweenService:Create(introFrame, TweenInfo.new(2), {BackgroundTransparency = 1}):Play()
-delay(2, function()
-	introFrame:Destroy()
-end)
